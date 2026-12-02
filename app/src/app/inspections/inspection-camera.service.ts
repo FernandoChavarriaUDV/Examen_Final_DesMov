@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Camera, EncodingType } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 
+const maxPhotoBytes = 1024 * 1024;
 const cameraPermissionMessage = 'El permiso de cámara está denegado. Actívalo en los ajustes de InspectaApp.';
 
 @Injectable({ providedIn: 'root' })
@@ -39,10 +40,8 @@ export class InspectionCameraService {
     const response = await fetch(webPath);
     if (!response.ok) throw new Error('No se pudo leer la fotografía.');
 
-    const photo = await response.blob();
-    if (photo.size > 1024 * 1024) {
-      throw new Error('La foto supera 1 MiB. Intenta tomarla de nuevo.');
-    }
+    const captured = await response.blob();
+    const photo = captured.size > maxPhotoBytes ? await this.compress(captured) : captured;
 
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -54,5 +53,40 @@ export class InspectionCameraService {
       reader.onerror = () => reject(new Error('No se pudo procesar la fotografía.'));
       reader.readAsDataURL(photo);
     });
+  }
+
+  private async compress(photo: Blob): Promise<Blob> {
+    const bitmap = await createImageBitmap(photo).catch((error: unknown) => {
+      throw new Error('No se pudo abrir la fotografía para reducirla.', { cause: error });
+    });
+    try {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('No se pudo preparar la fotografía.');
+
+      const originalSide = Math.max(bitmap.width, bitmap.height);
+      for (const { side, quality } of [
+        { side: 1280, quality: 0.72 },
+        { side: 960, quality: 0.62 },
+        { side: 640, quality: 0.52 },
+      ]) {
+        const scale = Math.min(1, side / originalSide);
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        const compressed = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(
+            (result) => (result ? resolve(result) : reject(new Error('No se pudo generar la foto JPEG.'))),
+            'image/jpeg',
+            quality,
+          );
+        });
+        if (compressed.size <= maxPhotoBytes) return compressed;
+      }
+
+      throw new Error('No se pudo reducir la fotografía a 1 MiB.');
+    } finally {
+      bitmap.close();
+    }
   }
 }
