@@ -1,0 +1,58 @@
+<ion-content>
+  <main class="login">
+    <header>
+      <p class="brand">InspectaApp</p>
+      <h1>Iniciar sesión</h1>
+    </header>
+
+    @if (connectionFailed) {
+    <p role="alert">No se pudo verificar la sesión. Revisa tu conexión.</p>
+    }
+
+    <form #form="ngForm" (ngSubmit)="submit(form)" novalidate>
+      <ion-input
+        label="Correo electrónico"
+        labelPlacement="stacked"
+        fill="outline"
+        type="email"
+        name="correo"
+        autocomplete="email"
+        maxlength="254"
+        [(ngModel)]="correo"
+        #campoCorreo="ngModel"
+        required
+        email
+      />
+      @if (campoCorreo.touched || campoCorreo.dirty) { @if (campoCorreo.hasError('required')) {
+      <p class="error" role="alert">Ingresa tu correo electrónico.</p>
+      } @else if (campoCorreo.hasError('email')) {
+      <p class="error" role="alert">Ingresa un correo electrónico válido.</p>
+      } }
+
+      <ion-input
+        label="Contraseña"
+        labelPlacement="stacked"
+        fill="outline"
+        type="password"
+        name="contrasena"
+        autocomplete="current-password"
+        [(ngModel)]="contrasena"
+        #campoContrasena="ngModel"
+        required
+      />
+      @if ((campoContrasena.touched || campoContrasena.dirty) && campoContrasena.hasError('required')) {
+      <p class="error" role="alert">Ingresa tu contraseña.</p>
+      }
+
+      <ion-button type="submit" expand="block" [disabled]="form.invalid || loading()"> Ingresar </ion-button>
+    </form>
+  </main>
+</ion-content>
+
+<ion-toast
+  [isOpen]="!!message()"
+  [message]="message()"
+  color="danger"
+  [duration]="3000"
+  (didDismiss)="message.set('')"
+/>

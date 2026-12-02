@@ -1,6 +1,11 @@
 <ion-header>
   <ion-toolbar color="primary">
-    <ion-title>InspectaApp</ion-title>
+    @if (profile(); as inspector) {
+    <ion-title>{{ inspector.nombreCompleto }} · {{ inspector.carne }}</ion-title>
+    }
+    <ion-buttons slot="end">
+      <ion-button aria-label="Cerrar sesión" (click)="logout()">Salir</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 

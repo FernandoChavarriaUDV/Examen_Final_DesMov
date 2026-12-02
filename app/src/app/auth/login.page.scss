@@ -1,0 +1,24 @@
+.login {
+  width: min(100% - 2rem, 27rem);
+  margin: clamp(3rem, 14vh, 8rem) auto 2rem;
+}
+
+.brand {
+  color: var(--ion-color-primary);
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0 0 2rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+.error {
+  color: var(--ion-color-danger);
+  margin: -0.65rem 0 0;
+  font-size: 0.875rem;
+}
