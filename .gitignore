@@ -1,0 +1,17 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+www/
+.angular/
+*.apk
+*.aab
+
+# Configuración y datos locales
+.env
+.env.*
+!.env.example
+local.properties
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+app/.vscode/
