@@ -41,7 +41,7 @@ El comando de preparación crea el usuario en SQLite. Si el correo ya existe, co
 
 En otra terminal, inicia la aplicación con `npm start` desde `app` y abre `http://localhost:4200`. Ingresa con las credenciales configuradas en `.env`.
 
-Para probar en un Android físico por USB, habilita la depuración USB, conecta el teléfono y ejecuta `adb reverse tcp:3000 tcp:3000`. El APK de depuración puede usar `http://127.0.0.1:3000` a través de esa conexión. Para desplegar el backend, configura su URL HTTPS en `app/src/environments/environment.prod.ts` antes de compilar.
+Para probar en un Android físico por USB, habilita la depuración USB, conecta el teléfono y ejecuta `adb reverse tcp:3000 tcp:3000`. Para generar un APK que use el backend local, compila con `npm run build -- --configuration development` y sincroniza Android. La compilación predeterminada apunta al backend HTTPS definido en `app/src/environments/environment.prod.ts`.
 
 ## API de inspecciones
 
