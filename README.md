@@ -59,3 +59,5 @@ Los endpoints de inspecciones y fotografías requieren `Authorization: Bearer <t
 El listado acepta `?estado=conforme` o `?estado=no_conforme`. Al crear una inspección, envía `sitio`, `tipoId`, `fechaInspeccion`, `estado`, `observaciones`, `requiereSeguimiento`, `fechaSeguimiento`, `severidad` y `fotografias` como JSON. Las fechas usan el formato `AAAA-MM-DD` y la fecha actual se calcula en la zona horaria de Guatemala. La severidad de una inspección no conforme puede ser `baja`, `media`, `alta` o `critica`.
 
 Las fotografías se envían en base64 porque Capacitor Camera puede entregar este formato directamente y permite guardar la inspección y su evidencia en una sola solicitud. El base64 aumenta el tamaño de envío aproximadamente un tercio. Para limitarlo, la API acepta de una a tres imágenes JPEG de hasta 1 MiB cada una y exige al menos dos para severidad crítica. SQLite guarda los bytes originales de cada foto junto con la inspección en una transacción.
+
+La aplicación captura JPEG con Capacitor Camera en Android, con calidad 70 y dimensiones objetivo de 1280 × 1280 píxeles. Permite revisar las miniaturas y quitar una foto antes del envío.

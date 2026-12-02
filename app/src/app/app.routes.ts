@@ -14,6 +14,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./profile/profile.page').then((m) => m.ProfilePage),
   },
+  {
+    path: 'inspecciones/nueva',
+    canActivate: [authGuard],
+    loadComponent: () => import('./inspections/inspection-form.page').then((m) => m.InspectionFormPage),
+  },
   { path: '', redirectTo: 'home', pathMatch: 'full' },
   { path: '**', redirectTo: 'home' },
 ];

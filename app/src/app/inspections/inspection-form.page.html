@@ -1,0 +1,202 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver" />
+    </ion-buttons>
+    <ion-title>Nueva inspección</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="inspection">
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="field">
+        <ion-input
+          label="Nombre del sitio o equipo"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="sitio"
+          [maxlength]="60"
+          required
+        />
+        @if (touched(fields.sitio) && fields.sitio.invalid) {
+        <p class="error" role="alert">Ingresa un nombre de 5 a 60 caracteres.</p>
+        }
+      </div>
+
+      <div class="field">
+        <ion-select
+          label="Tipo de inspección"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="tipoId"
+          placeholder="Selecciona un tipo"
+        >
+          @for (tipo of tipos(); track tipo.id) {
+          <ion-select-option [value]="tipo.id">{{ tipo.nombre }}</ion-select-option>
+          }
+        </ion-select>
+        @if (catalogLoading()) {
+        <ion-spinner name="dots" aria-label="Cargando tipos" />
+        } @else if (catalogError()) {
+        <ion-button type="button" fill="clear" (click)="loadCatalog()">Recargar tipos</ion-button>
+        } @else if (touched(fields.tipoId) && fields.tipoId.invalid) {
+        <p class="error" role="alert">Selecciona un tipo de inspección.</p>
+        }
+      </div>
+
+      <div class="field">
+        <div class="date-row">
+          <span>Fecha de inspección</span>
+          <ion-datetime-button datetime="inspection-date" />
+        </div>
+        <ion-modal [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime
+              id="inspection-date"
+              presentation="date"
+              locale="es-GT"
+              [max]="today"
+              [showDefaultButtons]="true"
+              doneText="Aceptar"
+              cancelText="Cancelar"
+              formControlName="fechaInspeccion"
+            />
+          </ng-template>
+        </ion-modal>
+        @if (touched(fields.fechaInspeccion) && fields.fechaInspeccion.invalid) {
+        <p class="error" role="alert">
+          {{ fields.fechaInspeccion.hasError('futureDate') ? 'La fecha no puede ser futura.' : 'Selecciona una fecha.'
+          }}
+        </p>
+        }
+      </div>
+
+      <fieldset class="field">
+        <legend>Estado</legend>
+        <ion-radio-group formControlName="estado" aria-label="Estado">
+          <ion-radio value="conforme" labelPlacement="end">Conforme</ion-radio>
+          <ion-radio value="no_conforme" labelPlacement="end">No conforme</ion-radio>
+        </ion-radio-group>
+        @if (touched(fields.estado) && fields.estado.invalid) {
+        <p class="error" role="alert">Selecciona el estado de la inspección.</p>
+        }
+      </fieldset>
+
+      @if (fields.estado.value === 'no_conforme') {
+      <div class="field">
+        <ion-select
+          label="Severidad"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="severidad"
+          placeholder="Selecciona la severidad"
+        >
+          <ion-select-option value="baja">Baja</ion-select-option>
+          <ion-select-option value="media">Media</ion-select-option>
+          <ion-select-option value="alta">Alta</ion-select-option>
+          <ion-select-option value="critica">Crítica</ion-select-option>
+        </ion-select>
+        @if (touched(fields.severidad) && fields.severidad.invalid) {
+        <p class="error" role="alert">Selecciona la severidad.</p>
+        }
+      </div>
+      }
+
+      <div class="field">
+        <ion-textarea
+          label="Observaciones"
+          labelPlacement="stacked"
+          fill="outline"
+          formControlName="observaciones"
+          [rows]="3"
+          [maxlength]="2000"
+        />
+        @if (touched(fields.observaciones) && fields.observaciones.invalid) {
+        <p class="error" role="alert">
+          {{ fields.observaciones.hasError('maxlength') ? 'Usa hasta 2000 caracteres.' : 'Escribe al menos 20
+          caracteres.' }}
+        </p>
+        }
+      </div>
+
+      <div class="field">
+        <ion-toggle formControlName="requiereSeguimiento">Requiere seguimiento</ion-toggle>
+        @if (fields.requiereSeguimiento.value) {
+        <div class="date-row follow-up">
+          <span>Fecha de seguimiento</span>
+          <ion-button
+            type="button"
+            id="choose-follow-up"
+            fill="outline"
+            size="small"
+            aria-label="Elegir fecha de seguimiento"
+          >
+            {{ fields.fechaSeguimiento.value.slice(0, 10) || 'Seleccionar fecha' }}
+          </ion-button>
+        </div>
+        <ion-modal trigger="choose-follow-up" [keepContentsMounted]="true">
+          <ng-template>
+            <ion-datetime
+              id="follow-up-date"
+              presentation="date"
+              locale="es-GT"
+              [showDefaultButtons]="true"
+              doneText="Aceptar"
+              cancelText="Cancelar"
+              formControlName="fechaSeguimiento"
+            />
+          </ng-template>
+        </ion-modal>
+        @if (touched(fields.fechaSeguimiento)) { @if (fields.fechaSeguimiento.hasError('required')) {
+        <p class="error" role="alert">Selecciona la fecha de seguimiento.</p>
+        } @else if (form.hasError('followUpOrder')) {
+        <p class="error" role="alert">La fecha de seguimiento debe ser posterior a la fecha de inspección.</p>
+        } } }
+      </div>
+
+      <section class="field evidence" aria-labelledby="evidence">
+        <div class="evidence-heading">
+          <h2 id="evidence">Evidencia fotográfica</h2>
+          <span aria-live="polite">{{ photos().length }}/3</span>
+        </div>
+        <p>
+          {{ minimumPhotos === 2 ? 'La severidad crítica requiere al menos 2 fotos.' : 'Adjunta al menos 1 foto.' }}
+        </p>
+
+        @if (photos().length) {
+        <div class="previews">
+          @for (photo of photos(); track $index) {
+          <figure>
+            <img [src]="'data:image/jpeg;base64,' + photo" [alt]="'Evidencia ' + ($index + 1)" />
+            <ion-button
+              type="button"
+              size="small"
+              fill="clear"
+              [disabled]="capturing()"
+              [attr.aria-label]="'Quitar foto ' + ($index + 1)"
+              (click)="removePhoto($index)"
+              >Quitar</ion-button
+            >
+          </figure>
+          }
+        </div>
+        } @if (touched(fields.fotografias) && fields.fotografias.invalid) {
+        <p class="error" role="alert">Adjunta entre {{ minimumPhotos }} y 3 fotos.</p>
+        }
+        <ion-button
+          type="button"
+          expand="block"
+          fill="outline"
+          (click)="takePhoto()"
+          [disabled]="capturing() || photos().length >= 3"
+          >Tomar foto</ion-button
+        >
+      </section>
+
+      <ion-button type="submit" expand="block" [disabled]="form.invalid || !tipos().length || saving() || capturing()"
+        >Guardar</ion-button
+      >
+    </form>
+  </main>
+</ion-content>

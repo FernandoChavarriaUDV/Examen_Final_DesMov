@@ -12,4 +12,27 @@
 
 <ion-content class="ion-padding">
   <h1>Inspecciones de campo</h1>
+  @if (list().loading) {
+  <ion-spinner name="dots" aria-label="Cargando inspecciones" />
+  } @else if (list().error) {
+  <p role="alert">No se pudieron cargar las inspecciones.</p>
+  } @else if (list().items.length) {
+  <ion-list>
+    @for (inspection of list().items; track inspection.id) {
+    <ion-item>
+      <ion-label>
+        <h2>{{ inspection.sitio }}</h2>
+        <p>{{ inspection.codigo }} · {{ inspection.tipo }} · {{ inspection.fechaInspeccion }}</p>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  } @else {
+  <p>Aún no hay inspecciones registradas.</p>
+  }
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button aria-label="Nueva inspección" routerLink="/inspecciones/nueva" routerDirection="forward">
+      <ion-icon [icon]="addIcon" aria-hidden="true" />
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>
