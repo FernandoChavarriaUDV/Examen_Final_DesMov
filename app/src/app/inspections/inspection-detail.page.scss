@@ -1,0 +1,94 @@
+.detail {
+  width: min(100% - 2rem, 40rem);
+  margin: 1.25rem auto 2rem;
+}
+
+.heading h1 {
+  margin: 0.25rem 0 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.code {
+  margin: 0;
+  color: var(--ion-color-medium-shade);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+ion-chip {
+  margin: 0;
+}
+
+.data {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 1.5rem;
+}
+
+.data dt {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.data dd {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.observations {
+  grid-column: 1 / -1;
+}
+
+.observations dd {
+  white-space: pre-wrap;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+ion-grid {
+  padding-inline: 0;
+  margin-bottom: 1.25rem;
+}
+
+.photo-button {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  display: block;
+  padding: 0;
+  border-radius: 0.5rem;
+  background: none;
+  cursor: pointer;
+}
+
+.photo-button:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+ion-modal {
+  --width: min(100%, 50rem);
+  --height: min(90vh, 42rem);
+  --border-radius: 0.75rem;
+}
+
+.enlarged {
+  height: 100%;
+  --photo-fit: contain;
+}
+
+.detail-status {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding-top: 1.25rem;
+}

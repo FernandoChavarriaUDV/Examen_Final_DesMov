@@ -1,0 +1,100 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver" />
+    </ion-buttons>
+    <ion-title>Detalle de inspección</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="detail">
+    @if (state().loading) {
+    <div class="detail-status" role="status">
+      <ion-spinner name="dots" aria-hidden="true" />
+      <span>Cargando inspección…</span>
+    </div>
+    } @else if (state().error) {
+    <div class="detail-status">
+      <p role="alert">No se pudo cargar el detalle.</p>
+      <ion-button fill="outline" (click)="retry()">Reintentar</ion-button>
+    </div>
+    } @else if (state().inspection; as inspection) {
+    <header class="heading">
+      <p class="code">{{ inspection.codigo }}</p>
+      <h1>{{ inspection.sitio }}</h1>
+      <div class="chips">
+        <ion-chip [color]="inspection.estado === 'conforme' ? 'success' : 'danger'">
+          {{ estados[inspection.estado] }}
+        </ion-chip>
+        @if (inspection.severidad; as severity) {
+        <ion-chip [color]="severity === 'critica' ? 'warning' : 'medium'">{{ severidades[severity] }}</ion-chip>
+        }
+      </div>
+    </header>
+
+    <dl class="data">
+      <div>
+        <dt>Tipo</dt>
+        <dd>{{ inspection.tipo }}</dd>
+      </div>
+      <div>
+        <dt>Fecha de inspección</dt>
+        <dd>{{ inspection.fechaInspeccion }}</dd>
+      </div>
+      <div>
+        <dt>Seguimiento</dt>
+        <dd>{{ inspection.requiereSeguimiento ? inspection.fechaSeguimiento : 'No requerido' }}</dd>
+      </div>
+      <div class="observations">
+        <dt>Observaciones</dt>
+        <dd>{{ inspection.observaciones || 'Sin observaciones' }}</dd>
+      </div>
+    </dl>
+
+    <section aria-labelledby="photo-evidence">
+      <h2 id="photo-evidence">Evidencia fotográfica</h2>
+      <ion-grid>
+        <ion-row>
+          @for (photo of inspection.fotografias; track photo.posicion) {
+          <ion-col size="4">
+            <button
+              type="button"
+              class="photo-button"
+              [attr.aria-label]="'Ampliar foto ' + photo.posicion"
+              (click)="selectedPhoto.set(photo)"
+            >
+              <app-inspection-photo [path]="photo.url" [alt]="'Evidencia ' + photo.posicion" />
+            </button>
+          </ion-col>
+          }
+        </ion-row>
+      </ion-grid>
+    </section>
+
+    <ion-button color="danger" fill="outline" expand="block" [disabled]="deleting()" (click)="confirmDelete(inspection)"
+      >Eliminar inspección</ion-button
+    >
+    }
+  </main>
+</ion-content>
+
+<ion-modal #viewer [isOpen]="selectedPhoto() !== null" (didDismiss)="selectedPhoto.set(null)">
+  <ng-template>
+    @if (selectedPhoto(); as photo) {
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Foto {{ photo.posicion }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="viewer.dismiss()">Cerrar</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <div class="enlarged">
+        <app-inspection-photo [path]="photo.url" [alt]="'Foto ampliada ' + photo.posicion" />
+      </div>
+    </ion-content>
+    }
+  </ng-template>
+</ion-modal>

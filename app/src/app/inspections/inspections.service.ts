@@ -36,6 +36,19 @@ export interface ResumenInspeccion {
   miniaturaUrl: string;
 }
 
+export interface FotoInspeccion {
+  posicion: number;
+  url: string;
+}
+
+export interface DetalleInspeccion extends Omit<ResumenInspeccion, 'miniaturaUrl'> {
+  tipoId: string;
+  observaciones: string;
+  requiereSeguimiento: boolean;
+  fechaSeguimiento: string | null;
+  fotografias: FotoInspeccion[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class InspectionsService {
   private readonly http = inject(HttpClient);
@@ -46,8 +59,23 @@ export class InspectionsService {
     return firstValueFrom(this.http.get<TipoInspeccion[]>(environment.apiUrl + '/tipos-inspeccion'));
   }
 
-  listar(): Observable<ResumenInspeccion[]> {
-    return this.http.get<ResumenInspeccion[]>(environment.apiUrl + '/inspecciones');
+  listar(estado?: EstadoInspeccion): Observable<ResumenInspeccion[]> {
+    return this.http.get<ResumenInspeccion[]>(environment.apiUrl + '/inspecciones', {
+      params: estado ? { estado } : {},
+    });
+  }
+
+  detalle(id: string): Observable<DetalleInspeccion> {
+    return this.http.get<DetalleInspeccion>(environment.apiUrl + '/inspecciones/' + encodeURIComponent(id));
+  }
+
+  foto(path: string): Observable<Blob> {
+    return this.http.get(environment.apiUrl + path, { responseType: 'blob' });
+  }
+
+  async eliminar(id: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(environment.apiUrl + '/inspecciones/' + encodeURIComponent(id)));
+    this.revision.update((value) => value + 1);
   }
 
   async crear(inspection: NuevaInspeccion): Promise<{ codigo: string }> {

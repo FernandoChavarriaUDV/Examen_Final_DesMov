@@ -1,7 +1,9 @@
 <ion-header>
   <ion-toolbar color="primary">
     @if (profile(); as inspector) {
-    <ion-title>{{ inspector.nombreCompleto }} · {{ inspector.carne }}</ion-title>
+    <ion-title
+      ><span class="inspector">{{ inspector.nombreCompleto }}</span><span> · {{ inspector.carne }}</span></ion-title
+    >
     }
     <ion-buttons slot="end">
       <ion-button routerLink="/perfil" routerDirection="forward">Perfil</ion-button>
@@ -10,26 +12,72 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <h1>Inspecciones de campo</h1>
-  @if (list().loading) {
-  <ion-spinner name="dots" aria-label="Cargando inspecciones" />
-  } @else if (list().error) {
-  <p role="alert">No se pudieron cargar las inspecciones.</p>
-  } @else if (list().items.length) {
-  <ion-list>
-    @for (inspection of list().items; track inspection.id) {
-    <ion-item>
-      <ion-label>
-        <h2>{{ inspection.sitio }}</h2>
-        <p>{{ inspection.codigo }} · {{ inspection.tipo }} · {{ inspection.fechaInspeccion }}</p>
-      </ion-label>
-    </ion-item>
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content pullingText="Desliza para actualizar" refreshingText="Actualizando…" />
+  </ion-refresher>
+
+  <main class="listing">
+    <h1>Inspecciones de campo</h1>
+    <ion-searchbar
+      placeholder="Buscar por sitio o código"
+      aria-label="Buscar por sitio o código"
+      (ionInput)="changeSearch($event)"
+    />
+    <ion-segment [value]="filter()" (ionChange)="changeFilter($event)" aria-label="Filtrar por estado">
+      <ion-segment-button value="todas">Todas</ion-segment-button>
+      <ion-segment-button value="conforme">Conformes</ion-segment-button>
+      <ion-segment-button value="no_conforme">No conformes</ion-segment-button>
+    </ion-segment>
+
+    @if (list().loading) {
+    <div class="list-status" role="status">
+      <ion-spinner name="dots" aria-hidden="true" />
+      <span>Cargando inspecciones…</span>
+    </div>
+    } @else if (list().error) {
+    <div class="list-status">
+      <p role="alert">No se pudieron cargar las inspecciones.</p>
+      <ion-button fill="outline" (click)="refresh()">Reintentar</ion-button>
+    </div>
+    } @else if (visibleItems().length) {
+    <div class="cards">
+      @for (inspection of visibleItems(); track inspection.id) {
+      <ion-card
+        class="inspection-card"
+        [button]="true"
+        [routerLink]="['/inspecciones', inspection.id]"
+        routerDirection="forward"
+      >
+        <ion-card-content>
+          <div class="thumbnail">
+            <app-inspection-photo [path]="inspection.miniaturaUrl" [alt]="'Foto de ' + inspection.sitio" />
+          </div>
+          <div class="description">
+            <span class="code">{{ inspection.codigo }}</span>
+            <h2>{{ inspection.sitio }}</h2>
+            <p>{{ inspection.tipo }} · {{ inspection.fechaInspeccion }}</p>
+            <div class="chips">
+              <ion-chip [color]="inspection.estado === 'conforme' ? 'success' : 'danger'">
+                {{ estados[inspection.estado] }}
+              </ion-chip>
+              @if (inspection.severidad; as severity) {
+              <ion-chip [color]="severity === 'critica' ? 'warning' : 'medium'">{{ severidades[severity] }}</ion-chip>
+              }
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      }
+    </div>
+    } @else {
+    <p class="list-status">
+      {{ filter() === 'todas' && !list().items.length ? 'Aún no hay inspecciones registradas.' : 'No se encontraron
+      inspecciones con esos filtros.' }}
+    </p>
     }
-  </ion-list>
-  } @else {
-  <p>Aún no hay inspecciones registradas.</p>
-  }
+  </main>
+
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button aria-label="Nueva inspección" routerLink="/inspecciones/nueva" routerDirection="forward">
       <ion-icon [icon]="addIcon" aria-hidden="true" />
