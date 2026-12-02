@@ -29,4 +29,58 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS sesiones_vencimiento ON sesiones(vence_en);
+
+
+  CREATE TABLE IF NOT EXISTS tipos_inspeccion (
+    id TEXT PRIMARY KEY,
+    nombre TEXT NOT NULL UNIQUE
+  );
+
+  INSERT INTO tipos_inspeccion (id, nombre) VALUES
+    ('extintores', 'Extintores'),
+    ('electricidad', 'Instalaciones eléctricas'),
+    ('bodegas', 'Bodegas'),
+    ('maquinaria', 'Maquinaria')
+  ON CONFLICT(id) DO NOTHING;
+
+  CREATE TABLE IF NOT EXISTS correlativos_inspeccion (
+    usuario_id INTEGER PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+    ultimo INTEGER NOT NULL CHECK (ultimo BETWEEN 1 AND 999)
+  );
+
+  CREATE TABLE IF NOT EXISTS inspecciones (
+    id TEXT PRIMARY KEY,
+    usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+    codigo TEXT NOT NULL,
+    sitio TEXT NOT NULL,
+    tipo_id TEXT NOT NULL REFERENCES tipos_inspeccion(id),
+    fecha_inspeccion TEXT NOT NULL,
+    estado TEXT NOT NULL CHECK (estado IN ('conforme', 'no_conforme')),
+    severidad TEXT,
+    observaciones TEXT NOT NULL,
+    requiere_seguimiento INTEGER NOT NULL CHECK (requiere_seguimiento IN (0, 1)),
+    fecha_seguimiento TEXT,
+    creada_en INTEGER NOT NULL,
+    UNIQUE (usuario_id, codigo),
+    CHECK (
+      (estado = 'conforme' AND severidad IS NULL)
+      OR (estado = 'no_conforme' AND severidad IS NOT NULL
+        AND severidad IN ('baja', 'media', 'alta', 'critica'))
+    ),
+    CHECK (
+      (requiere_seguimiento = 0 AND fecha_seguimiento IS NULL)
+      OR (requiere_seguimiento = 1 AND fecha_seguimiento IS NOT NULL
+        AND fecha_seguimiento > fecha_inspeccion)
+    )
+  );
+
+  CREATE INDEX IF NOT EXISTS inspecciones_usuario_fecha
+    ON inspecciones(usuario_id, fecha_inspeccion DESC, creada_en DESC);
+
+  CREATE TABLE IF NOT EXISTS fotografias (
+    inspeccion_id TEXT NOT NULL REFERENCES inspecciones(id) ON DELETE CASCADE,
+    posicion INTEGER NOT NULL CHECK (posicion BETWEEN 1 AND 3),
+    contenido BLOB NOT NULL,
+    PRIMARY KEY (inspeccion_id, posicion)
+  );
 `);

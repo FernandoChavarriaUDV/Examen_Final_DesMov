@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { db } from './database.js';
+import { inspectionsRouter } from './inspections.js';
 import { hashPassword, verifyPassword } from './password.js';
 
 const app = express();
@@ -12,7 +13,7 @@ const origins = (process.env.CORS_ORIGINS ??
   'http://localhost:4200,http://127.0.0.1:4200,http://localhost:8100,http://127.0.0.1:8100,https://localhost')
   .split(',').map((value) => value.trim()).filter(Boolean);
 app.use(cors({ origin: origins }));
-app.use(express.json({ limit: '8kb' }));
+const parseSmallJson = express.json({ limit: '8kb' });
 
 const dummyHash = await hashPassword(randomBytes(32).toString('hex'));
 const sessionDuration = 24 * 60 * 60 * 1000;
@@ -42,7 +43,7 @@ const loginLimit = rateLimit({
   message: { mensaje: 'Demasiados intentos. Intenta de nuevo en 15 minutos.' },
 });
 
-app.post('/auth/login', loginLimit, async (req, res) => {
+app.post('/auth/login', loginLimit, parseSmallJson, async (req, res) => {
   const email = typeof req.body?.correo === 'string' ? req.body.correo.trim().toLowerCase() : '';
   const password = req.body?.contrasena;
   if (email.length > 254 || !/^\S+@\S+\.\S+$/.test(email) ||
@@ -76,7 +77,7 @@ app.get('/perfil', (_req, res) => {
   res.json(profile);
 });
 
-app.put('/perfil', (req, res) => {
+app.put('/perfil', parseSmallJson, (req, res) => {
   const { nombreCompleto, telefono, cargo, zonaAsignada } = req.body ?? {};
   if (typeof nombreCompleto !== 'string' || typeof telefono !== 'string' ||
       typeof cargo !== 'string' || typeof zonaAsignada !== 'string') {
@@ -96,6 +97,8 @@ app.put('/perfil', (req, res) => {
   `).get(...values, res.locals.userId);
   res.json(profile);
 });
+
+app.use(inspectionsRouter);
 
 app.use((_req, res) => res.status(404).json({ mensaje: 'Ruta no encontrada.' }));
 

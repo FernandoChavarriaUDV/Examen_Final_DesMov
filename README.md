@@ -42,3 +42,20 @@ El comando de preparación crea el usuario en SQLite. Si el correo ya existe, co
 En otra terminal, inicia la aplicación con `npm start` desde `app` y abre `http://localhost:4200`. Ingresa con las credenciales configuradas en `.env`.
 
 Para probar en un Android físico por USB, habilita la depuración USB, conecta el teléfono y ejecuta `adb reverse tcp:3000 tcp:3000`. El APK de depuración puede usar `http://127.0.0.1:3000` a través de esa conexión. Para desplegar el backend, configura su URL HTTPS en `app/src/environments/environment.prod.ts` antes de compilar.
+
+## API de inspecciones
+
+Los endpoints de inspecciones y fotografías requieren `Authorization: Bearer <token>`.
+
+| Método | Ruta | Resultado |
+| --- | --- | --- |
+| GET | `/tipos-inspeccion` | Catálogo de tipos con su identificador y nombre |
+| POST | `/inspecciones` | Crea la inspección y devuelve el detalle con el código generado |
+| GET | `/inspecciones` | Lista las inspecciones propias, con la URL de la primera foto |
+| GET | `/inspecciones/:id` | Devuelve el detalle y las URLs de todas las fotos |
+| GET | `/inspecciones/:id/fotografias/:posicion` | Devuelve la foto en formato JPEG |
+| DELETE | `/inspecciones/:id` | Elimina la inspección y sus fotos |
+
+El listado acepta `?estado=conforme` o `?estado=no_conforme`. Al crear una inspección, envía `sitio`, `tipoId`, `fechaInspeccion`, `estado`, `observaciones`, `requiereSeguimiento`, `fechaSeguimiento`, `severidad` y `fotografias` como JSON. Las fechas usan el formato `AAAA-MM-DD` y la fecha actual se calcula en la zona horaria de Guatemala. La severidad de una inspección no conforme puede ser `baja`, `media`, `alta` o `critica`.
+
+Las fotografías se envían en base64 porque Capacitor Camera puede entregar este formato directamente y permite guardar la inspección y su evidencia en una sola solicitud. El base64 aumenta el tamaño de envío aproximadamente un tercio. Para limitarlo, la API acepta de una a tres imágenes JPEG de hasta 1 MiB cada una y exige al menos dos para severidad crítica. SQLite guarda los bytes originales de cada foto junto con la inspección en una transacción.
