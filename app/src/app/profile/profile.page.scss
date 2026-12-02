@@ -1,0 +1,15 @@
+.profile {
+  width: min(100% - 2rem, 34rem);
+  margin: 1.5rem auto;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+.error {
+  color: var(--ion-color-danger);
+  margin: -0.65rem 0 0;
+  font-size: 0.875rem;
+}

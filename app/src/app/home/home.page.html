@@ -4,6 +4,7 @@
     <ion-title>{{ inspector.nombreCompleto }} · {{ inspector.carne }}</ion-title>
     }
     <ion-buttons slot="end">
+      <ion-button routerLink="/perfil" routerDirection="forward">Perfil</ion-button>
       <ion-button aria-label="Cerrar sesión" (click)="logout()">Salir</ion-button>
     </ion-buttons>
   </ion-toolbar>

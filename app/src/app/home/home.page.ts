@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   IonButton,
   IonButtons,
@@ -15,7 +16,7 @@ import { AuthService } from '../auth/auth.service';
 @Component({
   selector: 'app-home',
   templateUrl: './home.page.html',
-  imports: [IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar],
+  imports: [RouterLink, IonButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar],
 })
 export class HomePage {
   private readonly auth = inject(AuthService);

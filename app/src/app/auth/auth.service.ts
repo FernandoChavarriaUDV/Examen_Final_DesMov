@@ -13,6 +13,8 @@ export interface Perfil {
   carne: string;
 }
 
+export type PerfilEditable = Omit<Perfil, 'carne'>;
+
 const tokenKey = 'inspectaapp.session';
 
 @Injectable({ providedIn: 'root' })
@@ -47,6 +49,12 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  async updateProfile(values: PerfilEditable): Promise<Perfil> {
+    const profile = await firstValueFrom(this.http.put<Perfil>(environment.apiUrl + '/perfil', values));
+    this.currentProfile.set(profile);
+    return profile;
   }
 
   async logout(): Promise<void> {

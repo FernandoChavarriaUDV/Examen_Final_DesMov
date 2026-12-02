@@ -65,11 +65,35 @@ app.post('/auth/login', loginLimit, async (req, res) => {
 
 app.use(requireSession);
 
+const profileColumns = `
+  nombre_completo AS nombreCompleto, telefono, cargo, zona_asignada AS zonaAsignada, carne
+`;
+
 app.get('/perfil', (_req, res) => {
   const profile = db.prepare(`
-    SELECT nombre_completo AS nombreCompleto, telefono, cargo, zona_asignada AS zonaAsignada, carne
-    FROM usuarios WHERE id = ?
+    SELECT ${profileColumns} FROM usuarios WHERE id = ?
   `).get(res.locals.userId);
+  res.json(profile);
+});
+
+app.put('/perfil', (req, res) => {
+  const { nombreCompleto, telefono, cargo, zonaAsignada } = req.body ?? {};
+  if (typeof nombreCompleto !== 'string' || typeof telefono !== 'string' ||
+      typeof cargo !== 'string' || typeof zonaAsignada !== 'string') {
+    return res.status(422).json({ mensaje: 'Completa el formulario con los datos del perfil.' });
+  }
+
+  const values = [nombreCompleto.trim(), telefono.trim(), cargo.trim(), zonaAsignada.trim()];
+  const maxLengths = [100, 25, 80, 80];
+  if (!values[0] || values.some((value, index) => value.length > maxLengths[index])) {
+    return res.status(422).json({ mensaje: 'Revisa el nombre y los límites de los campos del perfil.' });
+  }
+
+  const profile = db.prepare(`
+    UPDATE usuarios SET nombre_completo = ?, telefono = ?, cargo = ?, zona_asignada = ?
+    WHERE id = ?
+    RETURNING ${profileColumns}
+  `).get(...values, res.locals.userId);
   res.json(profile);
 });
 

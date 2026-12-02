@@ -1,0 +1,72 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Volver" />
+    </ion-buttons>
+    <ion-title>Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <main class="profile">
+    <form #form="ngForm" (ngSubmit)="save(form)" novalidate>
+      <ion-input
+        label="Nombre completo"
+        labelPlacement="stacked"
+        fill="outline"
+        autocomplete="name"
+        name="nombreCompleto"
+        [(ngModel)]="draft.nombreCompleto"
+        #nombre="ngModel"
+        required
+        pattern=".*\S.*"
+        [maxlength]="100"
+      />
+      @if (nombre.invalid && (nombre.touched || nombre.dirty)) {
+      <p class="error" role="alert">Ingresa un nombre de hasta 100 caracteres.</p>
+      }
+
+      <ion-input
+        label="Teléfono"
+        labelPlacement="stacked"
+        fill="outline"
+        type="tel"
+        autocomplete="tel"
+        name="telefono"
+        [(ngModel)]="draft.telefono"
+        [maxlength]="25"
+      />
+
+      <ion-input
+        label="Cargo"
+        labelPlacement="stacked"
+        fill="outline"
+        autocomplete="organization-title"
+        name="cargo"
+        [(ngModel)]="draft.cargo"
+        [maxlength]="80"
+      />
+
+      <ion-input
+        label="Zona asignada"
+        labelPlacement="stacked"
+        fill="outline"
+        name="zonaAsignada"
+        [(ngModel)]="draft.zonaAsignada"
+        [maxlength]="80"
+      />
+
+      <ion-button expand="block" type="submit" [disabled]="form.invalid || form.pristine || saving()">
+        Guardar cambios
+      </ion-button>
+    </form>
+  </main>
+</ion-content>
+
+<ion-toast
+  [isOpen]="result() !== null"
+  [message]="result()?.message"
+  [color]="result()?.color"
+  [duration]="3000"
+  (didDismiss)="result.set(null)"
+/>
